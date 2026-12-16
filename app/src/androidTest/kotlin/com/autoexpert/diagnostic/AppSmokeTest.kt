@@ -2,7 +2,7 @@ package com.autoexpert.diagnostic
 
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -55,8 +55,8 @@ class AppSmokeTest {
         n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text).orEmpty().map { it.text } + n.children.flatMap { collect(it) }
 
     private fun openTile(title: String) {
-        waitText("AUTO EXPERT")
-        rule.onNode(hasScrollAction()).performScrollToNode(hasText(title))
+        rule.waitUntil(15_000) { rule.onAllNodes(hasTestTag("home_grid")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNode(hasTestTag("home_grid")).performScrollToNode(hasText(title))
         rule.onNodeWithText(title).performClick()
         rule.waitForIdle()
     }
