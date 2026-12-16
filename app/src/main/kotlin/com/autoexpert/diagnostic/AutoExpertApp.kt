@@ -6,6 +6,9 @@ import com.autoexpert.ai.LocalModels
 import com.autoexpert.ai.VisionAnalyzer
 import com.autoexpert.db.AppDatabase
 import com.autoexpert.db.KnowledgeRepository
+import com.autoexpert.db.wiring.WiringDatabase
+import com.autoexpert.db.wiring.WiringRepository
+import com.autoexpert.diagnostic.core.WiringDocuments
 import com.autoexpert.diagnostic.core.DiagnosisController
 import com.autoexpert.diagnostic.core.SettingsStore
 import com.autoexpert.diagnostic.obd.ObdManager
@@ -31,6 +34,16 @@ class AppContainer(app: Application) {
     val ready = MutableStateFlow(false)
     val initError = MutableStateFlow<String?>(null)
 
+    // "Schémas & câblage" module: separate database, loaded independently of the diagnostic base.
+    val wiringDb = WiringDatabase.build(app)
+    val wiring = WiringRepository(wiringDb)
+    val wiringDocs = WiringDocuments(app, wiring)
+    val wiringReady = MutableStateFlow(false)
+    val wiringError = MutableStateFlow<String?>(null)
+    /** Version and ECU type typed in the wiring module, used for exact vehicle matching. */
+    val wiringVersion = MutableStateFlow("")
+    val wiringEcuType = MutableStateFlow("")
+
     init {
         scope.launch {
             try {
@@ -39,6 +52,14 @@ class AppContainer(app: Application) {
                 initError.value = e.message ?: e.toString()
             }
             ready.value = true
+        }
+        scope.launch {
+            try {
+                wiring.initialize { app.assets.open("wiring/generic_wiring.json").bufferedReader().use { it.readText() } }
+            } catch (e: Exception) {
+                wiringError.value = e.message ?: e.toString()
+            }
+            wiringReady.value = true
         }
     }
 }

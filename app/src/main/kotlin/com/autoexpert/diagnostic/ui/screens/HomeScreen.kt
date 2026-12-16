@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Bluetooth
+import androidx.compose.material.icons.filled.Cable
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.ElectricalServices
@@ -72,6 +73,7 @@ fun HomeScreen(container: AppContainer, settings: AppSettings, go: (String) -> U
         value = settings.activeVehicleId?.let { container.db.vehicles().get(it)?.label }
     }
     val tiles = listOf(
+        Tile(tr("SCHÉMAS & CÂBLAGE", "WIRING & DIAGRAMS", "المخططات والأسلاك"), tr("Connecteurs, PIN, multimètre", "Connectors, pins, multimeter", "الموصلات والقياس"), Icons.Filled.Cable, Routes.WIRING),
         Tile(tr("Diagnostic rapide", "Quick diagnosis", "تشخيص سريع"), tr("Symptôme → causes", "Symptom → causes", "عرض → أسباب"), Icons.Filled.FlashOn, Routes.setup("quick")),
         Tile(tr("Nouveau véhicule", "New vehicle", "مركبة جديدة"), tr("Identification, VIN", "Identification, VIN", "التعريف، VIN"), Icons.Filled.DirectionsCar, Routes.vehicleEdit(0)),
         Tile(tr("Scanner OBD2", "OBD2 scanner", "ماسح OBD2"), tr("ELM327 BT / BLE / Wi-Fi", "ELM327 BT / BLE / Wi-Fi", "ELM327"), Icons.Filled.Bluetooth, Routes.OBD),

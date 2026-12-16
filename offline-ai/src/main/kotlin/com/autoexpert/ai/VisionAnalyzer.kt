@@ -45,6 +45,24 @@ class VisionAnalyzer(private val context: Context) {
         }
     }
 
+    /** Reads all the text of a photo (e.g. the label of a part). Local OCR, nothing leaves the device. */
+    suspend fun readText(uri: Uri): String = recognize(InputImage.fromFilePath(context, uri))
+
+    suspend fun readText(bitmap: Bitmap): String = recognize(InputImage.fromBitmap(bitmap, 0))
+
+    private suspend fun recognize(image: InputImage): String {
+        val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+        try {
+            return suspendCancellableCoroutine { cont ->
+                recognizer.process(image)
+                    .addOnSuccessListener { cont.resume(it.text) }
+                    .addOnFailureListener { cont.resumeWithException(it) }
+            }
+        } finally {
+            recognizer.close()
+        }
+    }
+
     suspend fun classify(model: File, uri: Uri, maxResults: Int = 5): List<Classification> = withContext(Dispatchers.Default) {
         val bytes = model.readBytes()
         val buffer = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder()).put(bytes).apply { rewind() }
