@@ -1,0 +1,103 @@
+# Manuel utilisateur – Auto Expert Diagnostic AI
+
+## 1. Installation
+
+1. Téléchargez `app-release.apk` (GitHub → Actions → dernier build réussi → artefact `auto-expert-diagnostic-apk`, ou la page *Releases*).
+2. Sur le téléphone : autorisez l'installation depuis la source utilisée (Paramètres Android → Applications → Accès spécial → Installer des applis inconnues).
+3. Ouvrez l'APK. Android 8.0 minimum. Aucune connexion Internet n'est nécessaire ensuite.
+
+Au premier lancement, la base technique intégrée est chargée dans la base locale (quelques secondes).
+
+## 2. Écran d'accueil
+
+| Tuile | Fonction |
+|---|---|
+| Diagnostic rapide | Symptômes → causes probables, sans fiche véhicule obligatoire |
+| Nouveau véhicule | Création de fiche, décodage VIN |
+| Scanner OBD2 | Connexion ELM327, codes, données en direct, freeze frame, moniteurs |
+| Diagnostic manuel | Diagnostic complet guidé par questions |
+| Recherche DTC | Signification d'un code, causes possibles |
+| Moteur essence / diesel | Systèmes, pannes et tests par système ; lancement d'un diagnostic dédié |
+| Électricité automobile | Procédures de mesure guidées au multimètre |
+| Boîte de vitesses | Transmission, embrayage, châssis, ABS/ESP, airbag (informations et diagnostic par symptômes) |
+| Historique | Diagnostics, réparations et enregistrements par véhicule |
+| Base technique | Recherche dans toutes les pannes et tous les tests |
+| Paramètres | Langue, thème, simulateur, sauvegarde, modèles IA, paquets |
+| Diagnostic visuel | Lecture de codes sur photo, catalogue des voyants |
+
+Le bandeau du haut indique le véhicule actif (touchez-le pour en changer) et l'état de la connexion OBD2.
+
+## 3. Fiche véhicule
+
+Saisissez le VIN puis **Décoder le VIN** : l'application indique le constructeur (code WMI), la région, l'année possible et la validité du chiffre de contrôle. Le VIN ne donne pas le moteur exact : complétez énergie, suralimentation, type d'injection, code moteur, cylindrée, puissance et kilométrage. Plus la fiche est précise, plus les causes proposées sont adaptées (une donnée inconnue n'exclut jamais une cause).
+
+Le cadre **Fonctions accessibles** rappelle ce qu'un ELM327 permet réellement.
+
+## 4. Diagnostic guidé
+
+1. Choisissez le véhicule (ou « Aucun » + énergie), puis un ou plusieurs symptômes. Le premier coché est le symptôme principal.
+2. Ajoutez éventuellement des codes défaut connus.
+3. **Lancer le diagnostic**.
+
+L'écran de diagnostic affiche :
+- **Alertes de sécurité** (ne pas rouler, haute tension, airbag…) en rouge.
+- **« Diagnostic provisoire – mesures supplémentaires nécessaires »** tant que les éléments objectifs (codes, mesures, tests) sont insuffisants.
+- **Question suivante** : la question qui départage le mieux les causes restantes. « Je ne sais pas / passer » est toujours possible. Les réponses données sont modifiables.
+- **Test le plus discriminant** : le contrôle qui apporte le plus d'information.
+- **Causes probables** (10 au maximum) : probabilité estimée, niveau de confiance, éléments pour et contre, tests de confirmation avec résultat attendu. Notez chaque test **Conforme / Non conforme** : le classement est recalculé immédiatement et la conclusion du test s'affiche.
+- **Cause non répertoriée dans la base** : part d'incertitude toujours réservée.
+
+Les probabilités sont des **estimations** issues de règles génériques ; une cause n'est « confirmée » que par un test. Ne remplacez pas de pièce avant confirmation.
+
+Boutons du bas : **Enregistrer** (historique), **Rapport PDF** (choix de l'emplacement du fichier), **Ajouter des données OBD2**, **Ajouter des mesures électriques**.
+
+## 5. Scanner OBD2 (ELM327)
+
+**Connexion**
+- *Bluetooth classique* : appairez l'adaptateur dans Android (code 1234 ou 0000), autorisez le Bluetooth dans l'application, **Lister les appareils appairés**, touchez l'adaptateur.
+- *BLE* : **Rechercher (12 s)** puis touchez l'adaptateur.
+- *Wi-Fi* : connectez le téléphone au réseau de l'adaptateur (souvent 192.168.0.10:35000), saisissez l'adresse, **Se connecter**.
+- *Simulateur* (à activer dans Paramètres) : adaptateur virtuel pour la formation ; ses données sont **fictives** et signalées partout.
+
+Contact mis (ou moteur tournant). Le protocole (CAN 11/29 bits 500/250 kbit/s, ISO 9141-2, KWP2000, J1850) est détecté automatiquement et affiché.
+
+**Onglets**
+- *Codes* : codes mémorisés, en attente et permanents par calculateur. **Envoyer les codes au diagnostic** les ajoute au diagnostic en cours. **Effacer les codes…** demande deux confirmations : l'effacement supprime aussi le freeze frame et remet les moniteurs à « non prêt ». Les codes permanents ne s'effacent pas par l'outil.
+- *En direct* : choisissez les paramètres (seuls ceux pris en charge par le véhicule sont proposés), **Démarrer**. Touchez une valeur pour afficher sa courbe. **● Enregistrer** crée une session sauvegardée. **Analyser ces valeurs dans le diagnostic** applique les règles d'analyse (corrections de richesse, suralimentation, pression rail, température…).
+- *Freeze frame*, *Moniteurs* (MIL, état de préparation), *Infos* (VIN, identifiants de calibration, PID pris en charge).
+- *Sessions* : cochez deux enregistrements pour les **comparer** (avant/après réparation).
+- *Journal* : échanges bruts avec l'adaptateur (utile en cas de problème).
+
+**Limites** : OBD2 générique uniquement. ABS, airbag, boîte automatique, habitacle, codage, programmation et calibration ne sont pas accessibles. Les clones ELM327 bon marché peuvent être instables ; consultez le Journal en cas d'échec.
+
+## 6. Électricité automobile
+
+Choisissez la tension du réseau (12 ou 24 V : les seuils s'adaptent). Procédures : batterie, charge, démarrage, consommation parasite, alimentation capteur (5 V), fusibles et relais, masses (chute de tension), continuité, actionneur. Chaque étape indique quoi mesurer, où, et les plages d'interprétation ; saisissez la valeur, la conclusion s'affiche. En fin de procédure, **Ajouter les constats au diagnostic**.
+
+Règles : ne jamais ponter un circuit, alimenter directement un calculateur, mesurer sur un airbag ou sur un circuit haute tension.
+
+## 7. Recherche DTC et diagnostic visuel
+
+Saisissez un code (P0301) ou un mot-clé. Pour un code : système, type (générique ou constructeur), sous-système, description, causes possibles. Les codes constructeur non décrits ne sont **pas inventés**.
+
+*Diagnostic visuel* : photographiez un écran ou un ticket ; les codes au format P/C/B/U0000 sont détectés hors ligne. Vérifiez chaque code (confusions 0/O, 1/I, 8/B possibles). La reconnaissance de voyants nécessite un modèle importé ; sinon utilisez le catalogue des voyants.
+
+## 8. Historique
+
+Par véhicule : diagnostics (ouvrir, supprimer, cocher deux diagnostics pour **Comparer avant / après** : codes disparus, symptômes résolus, évolution des causes et des valeurs), réparations (**+ Ajouter** : travaux, kilométrage, pièces, résultat, diagnostics avant/après), enregistrements OBD2.
+
+## 9. Paramètres
+
+- Langue (Système, Français, English, العربية – l'arabe passe l'interface de droite à gauche). L'interface est entièrement traduite ; le contenu de la base est complet en français et partiellement traduit en anglais et en arabe (le français s'affiche à défaut).
+- Thème clair/sombre.
+- Simulateur OBD2.
+- Paquets de connaissances (import JSON validé).
+- Modèles IA locaux facultatifs : modèle de langage MediaPipe (`.task`/`.litertlm`) pour une explication rédigée des résultats, classificateur d'images `.tflite`. Copiez le fichier sur le téléphone puis **Importer**. Le diagnostic n'en dépend pas.
+- Sauvegarde : **Exporter** écrit un fichier JSON (véhicules, diagnostics, enregistrements, réparations, paquets importés) ; **Restaurer** ajoute son contenu aux données existantes.
+
+## 10. Sécurité
+
+- Véhicules hybrides et électriques : toute intervention sur le circuit haute tension (câbles orange) est réservée au personnel habilité.
+- Airbag : aucune mesure sur les connecteurs ; débrancher la batterie et respecter le délai constructeur.
+- Aucune désactivation ou suppression d'un système antipollution (FAP, EGR, catalyseur…) n'est proposée.
+- Une réparation doit toujours être validée par un contrôle.
