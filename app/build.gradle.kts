@@ -49,7 +49,6 @@ android {
         resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "META-INF/DEPENDENCIES", "META-INF/LICENSE*", "META-INF/NOTICE*")
     }
     testOptions { unitTests.isIncludeAndroidResources = true }
-    androidResources { generateLocaleConfig = true }
 }
 
 kotlin {
@@ -79,6 +78,7 @@ dependencies {
     implementation(libs.compose.material3.windowsize)
     implementation(libs.compose.material.icons.extended)
     implementation(libs.datastore.preferences)
+    implementation(libs.room.ktx)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     debugImplementation(libs.compose.ui.tooling)
