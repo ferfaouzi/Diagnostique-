@@ -1,5 +1,6 @@
 package com.autoexpert.diagnostic
 
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -37,8 +38,16 @@ class WiringSmokeTest {
     }
 
     private fun waitText(text: String, timeout: Long = 15_000) {
-        rule.waitUntil(timeout) { rule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        try {
+            rule.waitUntil(timeout) { rule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        } catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
+            val visible = rule.onAllNodes(androidx.compose.ui.test.isRoot()).fetchSemanticsNodes().joinToString(" | ") { root -> collect(root).take(60).joinToString(" / ") }
+            throw AssertionError("Text not found: '$text'. Screen shows: $visible", e)
+        }
     }
+
+    private fun collect(n: androidx.compose.ui.semantics.SemanticsNode): List<String> =
+        (n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.map { it.text } ?: emptyList()) + n.children.flatMap { collect(it) }
 
     private fun waitTag(tag: String, timeout: Long = 15_000) {
         rule.waitUntil(timeout) { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
@@ -100,7 +109,10 @@ class WiringSmokeTest {
         // Several typical layouts (3, 4, 5 wires, frequency): the MAF is not forced to one pin count.
         waitTag("pin_gc_maf_3_A")
         waitTag("pin_gc_maf_5_E")
-        rule.onNodeWithTag("pin_gc_maf_3_A").performScrollTo().performClick()
+        // Bring the connector panel into view in the page, then touch the pin on the front view.
+        rule.onNodeWithTag("connector_panel_gc_maf_3").performScrollTo()
+        rule.onNodeWithTag("pin_gc_maf_3_A").performClick()
+        waitText("PIN A")
         rule.onNodeWithText("Mesurer cette broche").performScrollTo().performClick()
         waitText("Pointe ROUGE")
         waitText("Pointe NOIRE")

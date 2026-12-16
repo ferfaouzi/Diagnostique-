@@ -182,7 +182,7 @@ fun ConnectorPanel(
     val pins = lib.pinsOf(connector.id).associateBy { it.pin }
     var selected by rememberSaveable(connector.id) { mutableStateOf<String?>(null) }
     val generic = connector.scope.isUnrestricted
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier.fillMaxWidth().testTag("connector_panel_${connector.id}"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(connector.name.t(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             StatusPill(connector.provenance.status)

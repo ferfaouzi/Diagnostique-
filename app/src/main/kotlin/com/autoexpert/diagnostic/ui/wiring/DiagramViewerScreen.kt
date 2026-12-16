@@ -173,6 +173,8 @@ fun DiagramViewerScreen(container: AppContainer, id: String, go: (String) -> Uni
         var hidden by remember(d.id) { mutableStateOf(setOf<String>()) }
         var showLegend by remember { mutableStateOf(false) }
         val measurer = rememberTextMeasurer()
+        val titleStyle = remember { TextStyle(color = Ink.line, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+        val pinStyle = remember { TextStyle(color = Ink.line, fontSize = 9.sp) }
         val circuits: List<Circuit> = d.circuits.ifEmpty { geom.wires.map { it.circuit }.distinct().filter { it.isNotBlank() }.map { Circuit(it, Txt(it, it, it)) } }
 
         fun fit() {
@@ -229,12 +231,15 @@ fun DiagramViewerScreen(container: AppContainer, id: String, go: (String) -> Uni
                             drawWire(pts, w.color, focus, alpha)
                         }
                         d.nodes.forEach { n -> drawNode(n, geom, "${n.kind}:${n.ref}" == selectedNode) }
+                        // Text is measured without width constraint: the diagram is larger than the
+                        // canvas and drawText(measurer, String) would derive a negative max width.
                         d.nodes.forEach { n ->
                             val label = n.label.ifBlank { nodeTitle(lib, n, lang) }
-                            drawText(measurer, label, Offset(n.x, n.y - 18f), TextStyle(color = Ink.line, fontSize = 11.sp, fontWeight = FontWeight.Bold))
-                            geom.pinsOf(n).forEachIndexed { i, pin ->
-                                val y = n.y + (i + 1) * n.h / (geom.pinsOf(n).size + 1) - 7f
-                                drawText(measurer, pin, Offset(n.x + 4f, y), TextStyle(color = Ink.line, fontSize = 9.sp))
+                            drawText(measurer.measure(label, titleStyle), topLeft = Offset(n.x, n.y - 18f))
+                            val pins = geom.pinsOf(n)
+                            pins.forEachIndexed { i, pin ->
+                                val y = n.y + (i + 1) * n.h / (pins.size + 1) - 7f
+                                drawText(measurer.measure(pin, pinStyle), topLeft = Offset(n.x + 4f, y))
                             }
                         }
                     }
