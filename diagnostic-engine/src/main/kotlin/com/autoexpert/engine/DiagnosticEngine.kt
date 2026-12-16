@@ -167,23 +167,30 @@ class DiagnosticEngine(val kb: KnowledgeBase, private val extraLabels: Map<Strin
 
     private fun entropy(ps: Collection<Double>): Double = ps.filter { it > 0 }.sumOf { -it * ln(it) }
 
-    /** Expected entropy reduction over the candidate distribution if an observation with these outcomes is made. */
+    /**
+     * Expected entropy reduction over the candidate distribution if an observation with these
+     * mutually exclusive outcomes is made. Each cause's likelihood ratios over the outcomes are
+     * normalised into P(outcome | cause); unlinked outcomes get a neutral weight of 1.
+     */
     private fun informationGain(
         active: List<Scored>, probs: Map<String, Double>, residual: Double, outcomes: List<String>,
     ): Double {
-        val base = probs.values + residual
-        val h0 = entropy(base)
-        val weightsPerOutcome = outcomes.map { key ->
-            val w = active.associate { s -> s.fault.id to (s.fault.evidence.firstOrNull { it.evidence == key }?.strength?.lr ?: 1.0) }
-            w
+        val n = outcomes.size
+        if (n < 2) return 0.0
+        val h0 = entropy(probs.values + residual)
+        // likelihood[cause][outcome]
+        val likelihood = active.map { s ->
+            val w = outcomes.map { key -> s.fault.evidence.firstOrNull { it.evidence == key }?.strength?.lr ?: 1.0 }
+            val sum = w.sum()
+            w.map { it / sum }
         }
-        val mass = weightsPerOutcome.map { w -> active.sumOf { probs.getValue(it.fault.id) * w.getValue(it.fault.id) } + residual }
-        val totalMass = mass.sum()
         var expected = 0.0
-        weightsPerOutcome.forEachIndexed { i, w ->
-            val pa = mass[i] / totalMass
-            val post = active.map { probs.getValue(it.fault.id) * w.getValue(it.fault.id) / mass[i] } + (residual / mass[i])
-            expected += pa * entropy(post)
+        for (o in 0 until n) {
+            val joint = active.mapIndexed { i, s -> probs.getValue(s.fault.id) * likelihood[i][o] }
+            val jointResidual = residual / n
+            val pa = joint.sum() + jointResidual
+            if (pa <= 0) continue
+            expected += pa * entropy(joint.map { it / pa } + (jointResidual / pa))
         }
         return h0 - expected
     }
@@ -197,7 +204,7 @@ class DiagnosticEngine(val kb: KnowledgeBase, private val extraLabels: Map<Strin
             .filter { q -> q.askIf.isEmpty() || q.askIf.any { Evidence.matches(it, obs, case.dtcs) } }
             .map { q -> q to informationGain(active, probs, residual, q.answers.map { Evidence.ans(q.id, it.id) }) }
             .filter { it.second > MIN_GAIN }
-            .sortedWith(compareByDescending<Pair<Question, Double>> { it.second + it.first.priority * 0.01 })
+            .sortedWith(compareByDescending<Pair<Question, Double>> { it.second * (1.0 + it.first.priority * 0.05) })
             .take(MAX_QUESTIONS)
             .map { it.first }
     }
