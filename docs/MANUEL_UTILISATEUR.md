@@ -2,7 +2,7 @@
 
 ## 1. Installation
 
-1. Téléchargez `app-release.apk` (GitHub → Actions → dernier build réussi → artefact `auto-expert-diagnostic-apk`, ou la page *Releases*).
+1. Téléchargez l'APK depuis la page *Releases* du dépôt GitHub : `app-arm64-v8a-release.apk` (la plupart des téléphones) ou `app-universal-release.apk` (tous les téléphones).
 2. Sur le téléphone : autorisez l'installation depuis la source utilisée (Paramètres Android → Applications → Accès spécial → Installer des applis inconnues).
 3. Ouvrez l'APK. Android 8.0 minimum. Aucune connexion Internet n'est nécessaire ensuite.
 

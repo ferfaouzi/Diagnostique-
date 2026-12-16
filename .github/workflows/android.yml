@@ -91,3 +91,32 @@ jobs:
         with:
           name: android-test-results
           path: out/android-tests
+
+  publish-apk:
+    # After unit and emulator tests pass on main, publish the APKs on the "apk-latest" release page.
+    if: github.ref == 'refs/heads/main'
+    needs: [build, emulator-tests]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: auto-expert-diagnostic-apk
+          path: apk
+      - name: Move apk-latest tag to this commit
+        run: |
+          git tag -f apk-latest
+          git push -f origin apk-latest
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: "Auto Expert Diagnostic AI – dernière version (build ${{ github.run_number }})"
+          body: |
+            APK compilé et testé automatiquement (tests unitaires + tests sur émulateur Android 14).
+            - **app-arm64-v8a-release.apk** : la plupart des téléphones récents.
+            - **app-armeabi-v7a-release.apk** : anciens téléphones 32 bits.
+            - **app-universal-release.apk** : fonctionne partout (plus volumineux).
+            Documentation : docs/MANUEL_UTILISATEUR.md – Rapport de tests : docs/RAPPORT_DE_TESTS.md.
+            Non testé sur adaptateur ELM327 réel ni sur véhicule.
+          files: apk/*.apk
+          make_latest: true

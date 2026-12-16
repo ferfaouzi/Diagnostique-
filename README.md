@@ -6,7 +6,7 @@ Application Android de diagnostic automobile professionnel, **100 % hors ligne**
 
 ## Télécharger l'APK
 
-Chaque commit sur `main` est compilé et testé par GitHub Actions. L'APK se trouve dans l'onglet **Actions** → dernier run vert → artefact `auto-expert-diagnostic-apk` (`app-release.apk`). Les tags `v*` publient aussi une *Release*.
+Page **Releases** du dépôt → « Auto Expert Diagnostic AI – dernière version » : `app-arm64-v8a-release.apk` (la plupart des téléphones) ou `app-universal-release.apk`. Elle est mise à jour automatiquement après chaque build de `main` qui passe tous les tests.
 
 ## Modules
 
