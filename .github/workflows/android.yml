@@ -25,11 +25,8 @@ jobs:
       # ubuntu-latest already ships the Android SDK (ANDROID_HOME); AGP installs missing platforms itself.
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Unit tests (all modules)
-        run: ./gradlew --no-daemon test
-
-      - name: Build APK (debug + release)
-        run: ./gradlew --no-daemon assembleDebug assembleRelease -PversionCode=${{ github.run_number }}
+      - name: Unit tests and APK build (debug + release)
+        run: ./gradlew --no-daemon --continue test assembleDebug assembleRelease -PversionCode=${{ github.run_number }}
 
       - name: Collect reports
         if: always()
@@ -44,6 +41,7 @@ jobs:
           path: out/test-results
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: auto-expert-diagnostic-apk
           path: |

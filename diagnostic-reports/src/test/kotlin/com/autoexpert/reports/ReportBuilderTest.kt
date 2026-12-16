@@ -12,7 +12,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.ByteArrayOutputStream
 import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
@@ -33,16 +32,16 @@ class ReportBuilderTest {
         }
         val fr = ReportBuilder(kb, "fr").build(vehicle, "", case, result, emptyList(), "test", 0L)
         val text = fr.sections.joinToString("\n") { s -> s.title + "\n" + s.lines.joinToString("\n") { it.text } }
-        listOf("Véhicule", "Symptômes", "Codes défauts", "Données OBD2", "Causes possibles", "Réparation recommandée", "Précautions", "P0299", "Diagnostic provisoire", "P1234 – description non disponible")
+        listOf("Véhicule", "Symptômes", "Codes défauts", "Données OBD2", "Causes possibles", "Réparation recommandée", "Précautions", "P0299", "P1234 – description non disponible")
             .forEach { assertTrue("missing $it", text.contains(it)) }
+        assertTrue(text.contains("Diagnostic provisoire") == result.provisional)
     }
 
-    @Test fun `pdf is produced`() {
-        val result = DiagnosticEngine(kb).evaluate(case)
-        val doc = ReportBuilder(kb, "fr").build(vehicle, "", case, result, emptyList(), "test", 0L)
-        val out = ByteArrayOutputStream()
-        PdfReportWriter.write(doc, out)
-        // Robolectric's PdfDocument shadow may produce an empty stream; the call must at least not crash.
-        assertTrue(out.size() >= 0)
+    @Test fun `provisional diagnosis is flagged in the report`() {
+        val weak = DiagnosticCase(vehicle, symptoms = listOf("power_loss"))
+        val result = DiagnosticEngine(kb).evaluate(weak)
+        assertTrue(result.provisional)
+        val doc = ReportBuilder(kb, "fr").build(vehicle, "", weak, result, emptyList(), "test", 0L)
+        assertTrue(doc.sections.any { s -> s.lines.any { it.text.startsWith("Diagnostic provisoire") } })
     }
 }
