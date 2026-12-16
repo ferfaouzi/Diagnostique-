@@ -25,6 +25,7 @@ include(
     ":diagnostic-engine",
     ":electrical-diagnostics",
     ":data-import-export",
+    ":wiring-library",
 )
 
 // Android modules need the Android SDK and Google's Maven repository.
