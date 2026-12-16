@@ -73,6 +73,7 @@ dependencies {
     implementation(project(":vehicle-database"))
     implementation(project(":diagnostic-reports"))
     implementation(project(":offline-ai"))
+    implementation(project(":wiring-library"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

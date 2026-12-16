@@ -9,7 +9,7 @@ data class WiringImportResult(val pack: WiringPack?, val issues: List<WiringIssu
 }
 
 object WiringPackCodec {
-    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false; prettyPrint = false }
+    val json = Json { ignoreUnknownKeys = true; encodeDefaults = false; prettyPrint = false }
 
     fun decode(text: String): WiringPack = json.decodeFromString(WiringPack.serializer(), text)
     fun encode(p: WiringPack): String = json.encodeToString(WiringPack.serializer(), p)

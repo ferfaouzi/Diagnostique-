@@ -27,6 +27,7 @@ kotlin {
 dependencies {
     api(project(":diagnostic-engine"))
     api(project(":data-import-export"))
+    api(project(":wiring-library"))
     api(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
