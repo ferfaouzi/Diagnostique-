@@ -25,6 +25,7 @@ kotlin {
 
 dependencies {
     api(project(":diagnostic-engine"))
+    api(project(":dtc-decoder"))
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.mediapipe.tasks.genai)
     implementation(libs.mediapipe.tasks.vision)
