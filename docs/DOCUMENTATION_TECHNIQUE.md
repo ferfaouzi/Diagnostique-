@@ -79,3 +79,11 @@ Interface : textes FR/EN/AR inline (`tr(fr, en, ar)`), langue choisie dans les P
 ## 9. Sauvegarde
 
 Format JSON `auto-expert-backup` v1 (`data-import-export`), écrit via le sélecteur de fichiers Android. La restauration ajoute les données avec de nouveaux identifiants (pas d'écrasement).
+
+## 10. Module Schémas & câblage (`wiring-library`)
+
+- **Module Kotlin pur** `wiring-library` (testable sur JVM) : modèle (`WiringModel.kt`), couleurs DIN IEC 60757 avec ARGB fixes (`WireColors`), bibliothèque fusionnée et suivi de fil (`WiringLibrary.trace` : parcours en largeur à travers les connecteurs intermédiaires et les épissures, arrêt sur composant, calculateur, masse, fusible, relais), recherche (`WiringSearch`), validation (`WiringPackCodec.validate`), assistant multimètre (`MeasurementAssistant`, refus des mesures ohmiques dangereuses), tables de référence (`WiringReference`), projection vers les tables (`WiringProjection`), données utilisateur toujours « non vérifié » (`WiringUserData`).
+- **Persistance** : base Room séparée `wiring.db` (`vehicle-database/.../db/wiring`), 18 tables de projection + `WiringPacks` (JSON source de vérité). La base de diagnostic `auto_expert.db` n'est ni modifiée ni migrée. Ordre de fusion : générique, paquets importés, données utilisateur.
+- **Correspondance véhicule** : `VehicleScope.matchesExactly` – un attribut inconnu ne correspond pas à un champ restreint.
+- **Interface** : `app/.../ui/wiring` – hub et 12 rubriques, fiches composant/connecteur/boîte, visionneuse Canvas (zoom, déplacement, sélection par distance au segment, surbrillance du parcours, filtres de circuits, légende), assistant multimètre, recherche, import (SAF `OpenDocument`, copie dans le stockage privé), lecteur PDF (`PdfRenderer`), images (`BitmapFactory`), SVG (WebView locale, JavaScript désactivé, aucun accès fichier/réseau), saisie manuelle, identification photo (OCR ML Kit local + `findReferencesInText`).
+- **Paquet générique** : `tools/wiring/build_generic.py` → `app/src/main/assets/wiring/generic_wiring.json` (assertions : tout est GENERIC, aucune couleur, aucune broche numérotée réelle).

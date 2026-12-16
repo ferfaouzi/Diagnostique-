@@ -214,8 +214,9 @@ fun WiringDocumentsScreen(container: AppContainer, settings: AppSettings, go: (S
             }
             packResult?.let { r ->
                 SectionCard(tr("Résultat de l'import", "Import result", "نتيجة الاستيراد")) {
-                    if (r.issues.any { it.error } || r.pack == null) Banner(tr("Paquet refusé : rien n'a été installé.", "Pack refused: nothing was installed.", "رفضت الحزمة."), BannerKind.DANGER)
-                    else Banner(tr("Paquet installé : ", "Pack installed: ", "تم التثبيت: ") + r.pack.title.get(lang), BannerKind.OK)
+                    val installed = r.pack
+                    if (r.issues.any { it.error } || installed == null) Banner(tr("Paquet refusé : rien n'a été installé.", "Pack refused: nothing was installed.", "رفضت الحزمة."), BannerKind.DANGER)
+                    else Banner(tr("Paquet installé : ", "Pack installed: ", "تم التثبيت: ") + installed.title.get(lang), BannerKind.OK)
                     IssuesList(r.issues)
                 }
             }

@@ -101,3 +101,18 @@ Par véhicule : diagnostics (ouvrir, supprimer, cocher deux diagnostics pour **C
 - Airbag : aucune mesure sur les connecteurs ; débrancher la batterie et respecter le délai constructeur.
 - Aucune désactivation ou suppression d'un système antipollution (FAP, EGR, catalyseur…) n'est proposée.
 - Une réparation doit toujours être validée par un contrôle.
+
+## 11. Schémas & câblage
+
+Tuile **SCHÉMAS & CÂBLAGE** de l'écran d'accueil.
+
+- **Ce qui est livré** : des fiches **génériques** (principe, emplacement type, diagnostic, rôle des broches, méthodes de mesure) et des schémas de principe. Elles portent le badge « Générique ». Elles ne remplacent pas le schéma du constructeur : aucune couleur de fil, section ou numéro de broche réel n'est livré.
+- **Véhicule** : la fiche du véhicule actif est utilisée ; complétez la version et le type de calculateur pour une correspondance exacte. Sans données importées pour ce véhicule, l'application affiche « Schéma constructeur non disponible pour cette version ».
+- **12 rubriques** : Schémas moteur, Capteurs, Injecteurs, Débitmètre, Turbo et EGR, Boîte de vitesses, Calculateur ECU, Fusibles et relais, ABS et ESP, Électricité habitacle, Connecteurs et PIN, Mesures électriques.
+- **Fiche composant** : vue de face du connecteur (touchez une broche), tableau PIN / Fonction / Couleur / Mesure attendue (« Selon véhicule » si non documenté), codes défaut liés, références, documents classés, bouton « Mesurer cette broche ».
+- **Visionneuse** : pincer pour zoomer, glisser pour déplacer, toucher un fil pour voir couleur, section, extrémités et tension attendue, **Suivre le fil** pour surligner tout le parcours (connecteurs intermédiaires, épissures) jusqu'au composant, au calculateur, au fusible, au relais ou à la masse. Les circuits peuvent être masqués. Les couleurs de fil ne changent pas avec le thème.
+- **Assistant multimètre** : 7 modes (tension, résistance, continuité, chute de tension, recherche de masse, contrôle d'alimentation, signal capteur). Il indique où placer la pointe rouge et la pointe noire, le calibre, la valeur attendue (documentée ou générique, toujours signalé), l'interprétation et les défauts à rechercher. Il refuse la mesure de résistance sur un calculateur, un airbag, un composant haute tension ou un circuit alimenté.
+- **Recherche** : marque, modèle, année, code moteur, cylindrée, puissance, boîte, composant, référence, code défaut, connecteur, broche (« pin 3 », « T5/3 »).
+- **Documents et import** : importez vos PDF, SVG, PNG, JPG (classés par véhicule et composant, avec source et droits d'usage) ou un paquet JSON (voir FORMAT_CABLAGE.md). Les documents restent privés sur l'appareil et sont marqués « non vérifié ».
+- **Saisie manuelle** : recopiez un connecteur de votre documentation (broches, rôles, couleurs DIN, sections, valeurs). La fiche est rattachée au véhicule et marquée « non vérifié ».
+- **Identification par photo** : lecture hors ligne de la référence sur l'étiquette, recherchée dans votre bibliothèque. L'application n'identifie pas une pièce à son apparence et n'invente aucune référence.
