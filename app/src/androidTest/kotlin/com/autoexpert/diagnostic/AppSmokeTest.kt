@@ -39,8 +39,19 @@ class AppSmokeTest {
         rule.waitForIdle()
     }
 
-    private fun waitText(text: String, timeout: Long = 15_000) =
-        rule.waitUntil(timeout) { rule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitText(text: String, timeout: Long = 15_000) {
+        try {
+            rule.waitUntil(timeout) { rule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        } catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
+            val visible = rule.onAllNodes(androidx.compose.ui.test.isRoot()).fetchSemanticsNodes().joinToString(" | ") { root ->
+                root.children.flatMap { collect(it) }.take(40).joinToString(" / ")
+            }
+            throw AssertionError("Text not found: '$text'. Screen shows: $visible", e)
+        }
+    }
+
+    private fun collect(n: androidx.compose.ui.semantics.SemanticsNode): List<String> =
+        n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text).orEmpty().map { it.text } + n.children.flatMap { collect(it) }
 
     private fun openTile(title: String) {
         waitText("AUTO EXPERT")

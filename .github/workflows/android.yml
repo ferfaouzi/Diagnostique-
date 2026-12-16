@@ -44,9 +44,7 @@ jobs:
         if: always()
         with:
           name: auto-expert-diagnostic-apk
-          path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/outputs/apk/release/*.apk
+          path: app/build/outputs/apk/release/*.apk
 
       - name: Publish GitHub release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -81,7 +79,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             adb logcat -c || true
-            ./gradlew --no-daemon --continue connectedDebugAndroidTest || (for f in $(find . -path '*/build/outputs/androidTest-results/*' -name '*.xml'); do grep -A40 '<failure' "$f" | head -150; done; adb logcat -d | grep -E -B2 -A40 'CalledFromWrongThread|FATAL EXCEPTION' | head -200; exit 1)
+            ./gradlew --no-daemon --continue connectedDebugAndroidTest || (find . -path '*/build/outputs/androidTest-results/*' -name '*.xml' -exec grep -A30 '<failure' {} + < /dev/null | head -200; timeout 20 adb logcat -d < /dev/null | grep -E -A30 'CalledFromWrongThread|FATAL EXCEPTION' | head -150; exit 1)
       - name: Collect instrumented reports
         if: always()
         run: |
