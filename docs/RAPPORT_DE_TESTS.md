@@ -1,8 +1,8 @@
-# Rapport de tests – version 0.1.0 (16/12/2026)
+# Rapport de tests – version 0.2.0, module Schémas & câblage (16/12/2026)
 
-Tous les tests s'exécutent automatiquement dans GitHub Actions à chaque commit (workflow `Build & test`). Résultat du commit `ea08645` : **tous les tests réussis**.
+Tous les tests s'exécutent automatiquement dans GitHub Actions à chaque commit (workflow `Build & test`). Résultat du commit `ccba876` : **tous les tests réussis** (63 tests unitaires, 11 tests sur émulateur). Les tests existants n'ont pas été modifiés et passent toujours (aucune régression).
 
-## 1. Tests unitaires (JVM / Robolectric) – 49 tests, 0 échec
+## 1. Tests unitaires (JVM / Robolectric) – 63 tests, 0 échec
 
 | Module | Tests | Ce qui est vérifié |
 |---|---|---|
@@ -14,8 +14,10 @@ Tous les tests s'exécutent automatiquement dans GitHub Actions à chaque commit
 | vehicle-database | 3 | Base Room : installation de la base intégrée, import/suppression de paquets, véhicules et sessions |
 | diagnostic-reports | 3 | Toutes les sections de la fiche en FR/EN/AR, sens RTL, mention « Diagnostic provisoire » |
 | offline-ai | 1 | Contraintes du prompt du modèle local |
+| wiring-library | 12 | Couleurs DIN (bicolores, alias), correspondance véhicule exacte (attribut inconnu = pas de correspondance), suivi de fil à travers connecteur intermédiaire et épissure, refus d'une donnée « confirmée » sans source ni véhicule, refus d'une couleur sur un connecteur générique, refus des mesures de résistance sur calculateur / airbag, recherche, paquet générique livré valide et sans aucune couleur ni donnée véhicule, projection vers les 18 tables, saisies manuelles toujours « non vérifié » |
+| vehicle-database (câblage) | 2 | Base Room séparée `wiring.db` : 18 tables remplies, pas de doublon au redémarrage, paquets invalides ou réservés refusés, fiche manuelle enregistrée « non vérifié » |
 
-## 2. Tests instrumentés sur émulateur Android 14 (API 34, x86_64) – 6 tests, 0 échec
+## 2. Tests instrumentés sur émulateur Android 14 (API 34, x86_64) – 11 tests, 0 échec
 
 | Test | Vérifie |
 |---|---|
@@ -25,6 +27,13 @@ Tous les tests s'exécutent automatiquement dans GitHub Actions à chaque commit
 | `obdSimulatorReadsCodes` | Connexion au simulateur ELM327 via le vrai client OBD2, protocole détecté, lecture P0171/P0302, données en direct (régime moteur) |
 | `dtcLookupAndElectricalProcedure` | Recherche P0301 avec causes possibles ; ouverture d'une procédure électrique |
 | `PdfReportWriterTest` | Génération d'un PDF multi-pages réel (FR et arabe) |
+| `wiringLibraryLoadsInItsOwnDatabase` | Chargement de la bibliothèque câblage dans sa base séparée (18 tables), aucune donnée livrée présentée comme constructeur, base de diagnostic intacte |
+| `everySubmenuOpens` | Les 12 rubriques de « Schémas & câblage » s'ouvrent |
+| `mafSheetShowsTypicalConnectorsAndNoManufacturerClaim` | Fiche débitmètre : plusieurs connecteurs types (3, 4, 5 fils, fréquence), sélection d'une broche sur la vue de face, assistant de mesure (pointes rouge et noire) |
+| `diagramViewerAndMultimeterRefusals` | Ouverture de la visionneuse de schéma (bouton « Suivre le fil »), avertissement « schéma de principe générique », mode résistance avec précaution « contact coupé » |
+| `searchForAVehicleWithoutImportedDataSaysSo` | Recherche « Golf 4 1.9 TDI 90 CV » sans documentation importée → « Schéma constructeur non disponible pour cette version » |
+
+Un défaut a été trouvé et corrigé grâce à ces tests : la visionneuse de schémas plantait à l'ouverture (texte mesuré avec une largeur négative sur les grands schémas).
 
 ## 3. Non testé – limites connues
 
@@ -33,4 +42,5 @@ Tous les tests s'exécutent automatiquement dans GitHub Actions à chaque commit
 - Modèle de langage local et classificateur d'images : code d'intégration compilé, non testé avec un modèle réel (aucun modèle fourni).
 - OCR (ML Kit) : non testé sur photos réelles dans la CI.
 - Téléphones physiques et tablettes : non testés (émulateur uniquement).
+- Module câblage : aucune donnée constructeur livrée (choix validé : fiches génériques + documentation importée). Import de PDF/SVG/PNG/JPG, saisie manuelle et identification photo : compilés et intégrés, non exercés automatiquement dans la CI (ils passent par le sélecteur de fichiers ou l'appareil photo). Le toucher d'un fil dans la visionneuse et « Suivre le fil » sont vérifiés par les tests unitaires de suivi, pas par un toucher simulé sur l'émulateur.
 - Contenu de la base : complet en français, ~60 % traduit en anglais et ~30 % en arabe (repli automatique sur le français).
