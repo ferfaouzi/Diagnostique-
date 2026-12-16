@@ -145,8 +145,9 @@ fun DiagnosisSetupScreen(container: AppContainer, settings: AppSettings, mode: S
                 OutlinedButton(onClick = { go(Routes.WORKSPACE) }, modifier = Modifier.fillMaxWidth()) { Text(tr("Reprendre le diagnostic en cours", "Resume current diagnosis", "استئناف التشخيص الجاري")) }
             }
             SectionCard(tr("1. Véhicule", "1. Vehicle", "1. المركبة")) {
+                val noVehicle = tr("Aucun (diagnostic sans véhicule)", "None (no vehicle)", "بدون مركبة")
                 Dropdown(tr("Véhicule enregistré", "Saved vehicle", "مركبة محفوظة"), listOf<VehicleEntity?>(null) + vehicles, vehicle,
-                    { it?.label ?: tr("Aucun (diagnostic sans véhicule)", "None (no vehicle)", "بدون مركبة") }, { vehicle = it; vehicleChosen = true })
+                    { it?.label ?: noVehicle }, { vehicle = it; vehicleChosen = true })
                 if (vehicle == null) {
                     Dropdown(tr("Énergie", "Fuel", "الوقود"), listOf<FuelType?>(null) + FuelType.entries, fuel, { L.fuel(it).get(l) }, { fuel = it })
                     Text(tr("Sans véhicule précis, seules les causes génériques sont proposées.", "Without a specific vehicle only generic causes are proposed.", "بدون مركبة محددة تقترح الأسباب العامة فقط."),
@@ -319,7 +320,7 @@ fun DiagnosisWorkspaceScreen(container: AppContainer, go: (String) -> Unit, back
                     Text(tr("Causes écartées par un test (", "Causes ruled out by a test (", "أسباب مستبعدة بالاختبار (") + r.excluded.size + ")")
                 }
                 AnimatedVisibility(showExcluded) {
-                    Column { r.excluded.forEach { c -> Text("✕ " + c.fault.name.t() + " – " + c.contradicting.joinToString { it.label.t() }, style = MaterialTheme.typography.bodySmall) } }
+                    Column { r.excluded.forEach { c -> Text("✕ " + c.fault.name.t() + " – " + c.contradicting.joinToString { it.label.get(l) }, style = MaterialTheme.typography.bodySmall) } }
                 }
             }
 
