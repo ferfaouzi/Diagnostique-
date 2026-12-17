@@ -44,8 +44,12 @@ import com.autoexpert.wiring.DataStatus
 import com.autoexpert.wiring.WiringReference
 
 @Composable
-fun ListRow(title: String, subtitle: String, status: DataStatus?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun ListRow(title: String, subtitle: String, status: DataStatus?, onClick: () -> Unit, modifier: Modifier = Modifier, illustration: String? = null) {
     Row(modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (illustration != null) {
+            com.autoexpert.diagnostic.ui.components.IllustrationThumb(illustration)
+            Spacer(Modifier.width(10.dp))
+        }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             if (subtitle.isNotBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
@@ -129,7 +133,8 @@ fun WiringHubScreen(container: AppContainer, settings: AppSettings, go: (String)
                 KeyValue(tr("Connecteurs", "Connectors", "الموصلات"), lib.connectors.size.toString())
                 KeyValue(tr("Schémas", "Diagrams", "المخططات"), lib.diagrams.size.toString())
                 KeyValue(tr("Boîtes de vitesses", "Gearboxes", "علب السرعات"), lib.gearboxes.size.toString())
-                KeyValue(tr("Documents importés", "Imported documents", "الوثائق المستوردة"), lib.images.size.toString())
+                KeyValue(tr("Documents importés", "Imported documents", "الوثائق المستوردة"), lib.images.values.count { it.kind != com.autoexpert.wiring.ImageKind.ILLUSTRATION }.toString())
+                KeyValue(tr("Illustrations de pièces types", "Typical part illustrations", "رسوم القطع"), lib.components.size.toString())
                 KeyValue(tr("Éléments confirmés", "Confirmed items", "عناصر مؤكدة"),
                     (lib.connectors.values.count { it.provenance.status == DataStatus.CONFIRMED } + lib.diagrams.values.count { it.provenance.status == DataStatus.CONFIRMED }).toString())
             }
@@ -162,11 +167,11 @@ fun WiringMenuScreen(container: AppContainer, settings: AppSettings, menu: Strin
                 Banner(tr("Deux boîtes d'une même famille ne sont pas électriquement identiques : brochage et capteurs selon la référence exacte et le véhicule.",
                     "Two gearboxes of the same family are not electrically identical: pinout and sensors depend on the exact reference and vehicle.",
                     "علبتان من نفس العائلة ليستا متطابقتين كهربائيا."), BannerKind.WARNING)
-                lib.gearboxes.values.forEach { g -> ListRow(g.name, g.family + if (g.gears.isNotBlank()) " • ${g.gears}" else "", g.provenance.status, { go(Routes.wiringGearbox(g.id)) }) }
+                lib.gearboxes.values.forEach { g -> ListRow(g.name, g.family + if (g.gears.isNotBlank()) " • ${g.gears}" else "", g.provenance.status, { go(Routes.wiringGearbox(g.id)) }, illustration = com.autoexpert.diagnostic.ui.components.Illustrations.forGearbox(g.type.name)) }
             }
             val components = lib.components.values.filter { menu in it.menus }
             if (components.isNotEmpty()) SectionCard(tr("Composants", "Components", "المكونات")) {
-                components.forEach { c -> ListRow(c.name.get(lang), c.description.get(lang).take(90), c.provenance.status, { go(Routes.wiringComponent(c.id)) }, Modifier.testTag("component_${c.id}")) }
+                components.forEach { c -> ListRow(c.name.get(lang), c.description.get(lang).take(90), c.provenance.status, { go(Routes.wiringComponent(c.id)) }, Modifier.testTag("component_${c.id}"), illustration = c.id) }
             }
             if (menu == "connectors") {
                 SectionCard(tr("Connecteurs", "Connectors", "الموصلات")) {

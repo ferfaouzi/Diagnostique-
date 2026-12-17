@@ -1,5 +1,8 @@
 package com.autoexpert.diagnostic.ui.screens
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -207,7 +210,21 @@ fun FaultDetailScreen(container: AppContainer, id: String, go: (String) -> Unit,
             }
             val parts = (f.parts + (f.repair?.let { kb.repairs[it]?.parts } ?: emptyList())).distinct().mapNotNull { kb.parts[it] }
             if (parts.isNotEmpty()) SectionCard(tr("Pièces concernées", "Parts involved", "القطع المعنية")) {
-                parts.forEach { Text("• " + it.name.t(), style = MaterialTheme.typography.bodySmall) }
+                parts.forEach { part ->
+                    val sheet = com.autoexpert.diagnostic.ui.components.Illustrations.PART_TO_COMPONENT[part.id]
+                    Row(
+                        Modifier.fillMaxWidth().then(if (sheet != null) Modifier.clickable { go(Routes.wiringComponent(sheet)) } else Modifier),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        com.autoexpert.diagnostic.ui.components.IllustrationThumb(com.autoexpert.diagnostic.ui.components.Illustrations.forPart(part.id))
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(part.name.t(), style = MaterialTheme.typography.bodyMedium)
+                            if (sheet != null) Text(tr("Fiche câblage et mesures →", "Wiring sheet and measurements →", "بطاقة الأسلاك والقياس ←"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
+                Text(tr("Dessins de pièces types, pas des photos de votre véhicule.", "Drawings of typical parts, not photos of your vehicle.", "رسوم لقطع نموذجية وليست صورا لمركبتك."), style = MaterialTheme.typography.bodySmall)
                 Text(tr("Références pièces : selon le catalogue constructeur (non fournies).", "Part numbers: per manufacturer catalogue (not provided).", "أرقام القطع: حسب كتالوج الصانع."), style = MaterialTheme.typography.bodySmall)
             }
             if (f.kind == FaultKind.ELECTRONIC || f.system.startsWith("engine.ecu") || f.system.contains("injectors")) CodingNotice()

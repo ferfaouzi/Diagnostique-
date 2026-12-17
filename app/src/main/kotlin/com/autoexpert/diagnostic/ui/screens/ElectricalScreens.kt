@@ -95,6 +95,7 @@ fun ProcedureScreen(container: AppContainer, settings: AppSettings, id: String, 
     AppScaffold(procedure.title.t(), back, snackbar) { pad ->
         ScreenColumn(pad) {
             procedure.warning?.let { Banner(it.t(), BannerKind.DANGER) }
+            if (runner.history.isEmpty()) com.autoexpert.diagnostic.ui.components.IllustrationCard(com.autoexpert.diagnostic.ui.components.Illustrations.forProcedure(procedure.id))
             if (runner.history.isEmpty()) SectionCard(tr("Outillage", "Tools", "الأدوات")) {
                 procedure.tools.forEach { Text("• " + it.t(), style = MaterialTheme.typography.bodySmall) }
                 Text(tr("Réseau : ", "System: ", "الشبكة: ") + settings.systemVoltage + " V", style = MaterialTheme.typography.bodySmall)

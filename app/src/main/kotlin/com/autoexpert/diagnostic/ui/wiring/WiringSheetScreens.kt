@@ -24,6 +24,8 @@ import com.autoexpert.diagnostic.ui.components.AppScaffold
 import com.autoexpert.diagnostic.ui.components.Banner
 import com.autoexpert.diagnostic.ui.components.BannerKind
 import com.autoexpert.diagnostic.ui.components.EmptyState
+import com.autoexpert.diagnostic.ui.components.IllustrationCard
+import com.autoexpert.diagnostic.ui.components.Illustrations
 import com.autoexpert.diagnostic.ui.components.KeyValue
 import com.autoexpert.diagnostic.ui.components.ScreenColumn
 import com.autoexpert.diagnostic.ui.components.SectionCard
@@ -63,6 +65,7 @@ fun ComponentSheetScreen(container: AppContainer, settings: AppSettings, id: Str
         ScreenColumn(pad) {
             if (c == null) { EmptyState(tr("Fiche introuvable.", "Sheet not found.", "البطاقة غير موجودة.")); return@ScreenColumn }
             val (specific, generic) = lib.connectorsForComponent(c.id, profile)
+            IllustrationCard(Illustrations.forComponent(c.id))
             SectionCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(categoryLabel(c.category), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
@@ -180,6 +183,7 @@ fun GearboxScreen(container: AppContainer, settings: AppSettings, id: String, go
     AppScaffold(g?.name ?: tr("Boîte de vitesses", "Gearbox", "علبة السرعات"), back) { pad ->
         ScreenColumn(pad) {
             if (g == null) { EmptyState(tr("Fiche introuvable.", "Sheet not found.", "غير موجودة.")); return@ScreenColumn }
+            IllustrationCard(Illustrations.forGearbox(g.type.name))
             g.warning?.let { Banner(it.get(lang), BannerKind.WARNING) }
             val exact = profile != null && !g.scope.isUnrestricted && g.scope.matchesExactly(profile)
             if (!exact) NoManufacturerDiagram()

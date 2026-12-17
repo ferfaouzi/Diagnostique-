@@ -106,6 +106,8 @@ class WiringSmokeTest {
         waitTag("component_maf")
         rule.onNodeWithTag("component_maf").performScrollTo().performClick()
         waitText("Brochage type")
+        waitTag("illustration")
+        waitText("ce n'est pas une photo")
         // Several typical layouts (3, 4, 5 wires, frequency): the MAF is not forced to one pin count.
         waitTag("pin_gc_maf_3_A")
         waitTag("pin_gc_maf_5_E")
@@ -141,5 +143,15 @@ class WiringSmokeTest {
         waitTag("wiring_search_field")
         rule.onNodeWithTag("wiring_search_field").performTextInput("Golf 4 1.9 TDI 90 CV")
         waitTag("no_manufacturer_diagram")
+    }
+
+    @Test fun dtcLookupLinksToWiringSheet() {
+        waitTag("home_grid")
+        rule.onNode(hasTestTag("home_grid")).performScrollToNode(hasText("Recherche DTC"))
+        rule.onNodeWithText("Recherche DTC").performClick()
+        rule.onNodeWithText("Code (P0301) ou mot-clé (lambda)").performTextInput("P0101")
+        waitText("Composants à contrôler")
+        rule.onAllNodesWithText("Débitmètre d'air", substring = true).onFirst().performScrollTo().performClick()
+        waitText("Brochage type")
     }
 }

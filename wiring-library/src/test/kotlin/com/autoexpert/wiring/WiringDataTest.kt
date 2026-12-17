@@ -37,6 +37,13 @@ class WiringDataTest {
     }
 
     @Test
+    fun everyComponentHasAnIllustration() {
+        val dir = listOf("../app/src/main/assets/wiring/illustrations", "app/src/main/assets/wiring/illustrations").map(::File).first { it.isDirectory }
+        val missing = genericPack().components.map { it.id }.filter { !File(dir, "$it.png").isFile }
+        assertTrue("illustrations manquantes : $missing", missing.isEmpty())
+    }
+
+    @Test
     fun genericPackGivesNoVehicleSpecificMatch() {
         val lib = WiringLibrary(listOf(genericPack()))
         val golf = VehicleProfile(make = "Volkswagen", model = "Golf IV", year = 2001, engineCode = "ALH", displacementCc = 1896, powerKw = 66)

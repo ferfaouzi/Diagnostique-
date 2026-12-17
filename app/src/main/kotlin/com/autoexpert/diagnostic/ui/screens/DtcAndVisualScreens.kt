@@ -1,5 +1,10 @@
 package com.autoexpert.diagnostic.ui.screens
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -110,6 +115,18 @@ fun DtcSearchScreen(container: AppContainer, settings: AppSettings, code: String
                         Text(tr("Causes possibles (à départager par les tests)", "Possible causes (to be separated by tests)", "أسباب محتملة"), fontWeight = FontWeight.SemiBold)
                         faults.sortedByDescending { it.frequency.prior }.forEach { f ->
                             TextButton(onClick = { go(Routes.fault(f.id)) }) { Text("• " + f.name.t()) }
+                        }
+                    }
+                    val wiringLib by container.wiring.library.collectAsState()
+                    val wiringComponents = wiringLib.components.values.filter { parsed.code in it.relatedDtcs }
+                    if (wiringComponents.isNotEmpty()) {
+                        Text(tr("Composants à contrôler (câblage, brochage type, mesures)", "Components to check (wiring, typical pinout, measurements)", "مكونات للفحص"), fontWeight = FontWeight.SemiBold)
+                        wiringComponents.forEach { c ->
+                            Row(Modifier.fillMaxWidth().clickable { go(Routes.wiringComponent(c.id)) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                com.autoexpert.diagnostic.ui.components.IllustrationThumb(c.id, 44.dp)
+                                Spacer(Modifier.width(8.dp))
+                                Text(c.name.get(l), color = MaterialTheme.colorScheme.primary)
+                            }
                         }
                     }
                     Button(onClick = {
