@@ -26,6 +26,7 @@ include(
     ":electrical-diagnostics",
     ":data-import-export",
     ":wiring-library",
+    ":vehicle-simulator",
 )
 
 // Android modules need the Android SDK and Google's Maven repository.
