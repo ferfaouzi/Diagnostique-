@@ -87,3 +87,12 @@ Format JSON `auto-expert-backup` v1 (`data-import-export`), écrit via le sélec
 - **Correspondance véhicule** : `VehicleScope.matchesExactly` – un attribut inconnu ne correspond pas à un champ restreint.
 - **Interface** : `app/.../ui/wiring` – hub et 12 rubriques, fiches composant/connecteur/boîte, visionneuse Canvas (zoom, déplacement, sélection par distance au segment, surbrillance du parcours, filtres de circuits, légende), assistant multimètre, recherche, import (SAF `OpenDocument`, copie dans le stockage privé), lecteur PDF (`PdfRenderer`), images (`BitmapFactory`), SVG (WebView locale, JavaScript désactivé, aucun accès fichier/réseau), saisie manuelle, identification photo (OCR ML Kit local + `findReferencesInText`).
 - **Paquet générique** : `tools/wiring/build_generic.py` → `app/src/main/assets/wiring/generic_wiring.json` (assertions : tout est GENERIC, aucune couleur, aucune broche numérotée réelle).
+
+## 11. Atelier virtuel (`vehicle-simulator`)
+
+- **Module Kotlin pur** `vehicle-simulator` (testable sur JVM, aucune dépendance Android).
+- `Circuit.kt` : netlist (résistances, sources avec résistance interne), résolution par analyse nodale (élimination de Gauss, fuite de 1 nS vers la masse pour les nœuds flottants), mesure de résistance par injection de 1 mA sur le circuit sans sources.
+- `Scenarios.kt` : 5 circuits pédagogiques (démarrage, charge, capteur MAP 3 fils, injecteur, éclairage) et 19 pannes (résistance de contact, coupure, court-circuit, masse résistante…), commandes (contact, batterie, connecteur, interrupteur, entrée capteur) et constats côté véhicule.
+- `Instruments.kt` : `VirtualMultimeter` (V, Ω, continuité, pince ; refus des ohms sur circuit alimenté, « OL » au-delà de 40 MΩ) et `VirtualScope` (7 signaux types, 11 pannes, génération déterministe, mesure de fréquence).
+- `Exercise.kt` : `WorkOrder` (panne tirée au hasard, journal des mesures, correction et score).
+- UI : `app/.../ui/sim/SimScreens.kt` (accueil, établi de circuit) et `ScopeScreen.kt`. L'ordre en cours est conservé dans `AppContainer.workOrder` (mémoire uniquement). Rien n'est écrit dans les bases de diagnostic.

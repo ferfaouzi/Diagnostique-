@@ -118,3 +118,15 @@ Tuile **SCHÉMAS & CÂBLAGE** de l'écran d'accueil.
 - **Identification par photo** : lecture hors ligne de la référence sur l'étiquette, recherchée dans votre bibliothèque. L'application n'identifie pas une pièce à son apparence et n'invente aucune référence.
 - **Illustrations** : chaque fiche composant, boîte de vitesses, procédure électrique et pièce de panne affiche un dessin de pièce type. Ce sont des illustrations génériques, jamais des photos de la pièce de votre véhicule. Vos propres photos s'ajoutent par « Documents et import ».
 - **Liens entre modules** : la recherche d'un code défaut propose les composants à contrôler (fiche câblage, brochage type, mesures) ; les pièces d'une panne ouvrent leur fiche câblage.
+
+## 12. Atelier virtuel (simulation pédagogique)
+
+Tuile **ATELIER VIRTUEL** sur l'accueil. Tout ce qui s'affiche ici est **calculé sur un véhicule virtuel** : ce ne sont jamais des mesures réelles, et un bandeau le rappelle sur chaque écran.
+
+- **Ordre de réparation** : l'application choisit un circuit et une panne cachée (ou aucune panne) et affiche la plainte du client. Mettez le contact, démarrez, posez les pointes du multimètre, notez vos mesures, puis donnez votre diagnostic. L'application corrige, explique comment trouver la panne et la réparation, et donne un score (moins de mesures inutiles = meilleur score).
+- **Circuits en mode libre** : démarrage, charge, capteur de pression 3 fils, injecteur, éclairage. Choisissez vous-même une panne pour voir son effet.
+- **Schéma cliquable** : touchez un point pour y poser la pointe rouge, puis la pointe noire. En mode pince ampèremétrique, touchez un élément. Les fils parcourus par le courant sont en orange.
+- **Multimètre virtuel** : tension continue, résistance, continuité (bip), pince ampèremétrique. La mesure de résistance est **refusée tant que le circuit est alimenté** : débranchez la batterie d'abord, comme sur un vrai véhicule.
+- **Oscilloscope virtuel** : vilebrequin inductif, arbre à cames Hall, injecteur, sonde lambda, primaire d'allumage, ondulation d'alternateur, bus CAN ; état normal ou en panne ; régime et base de temps réglables ; Vmin, Vmax, crête à crête et fréquence. L'exercice « signal mystère » tire un signal au hasard à interpréter.
+
+Les formes d'onde et valeurs sont des ordres de grandeur typiques, **pas des valeurs constructeur**.
