@@ -151,7 +151,7 @@ class WiringSmokeTest {
         rule.onNodeWithText("Recherche DTC").performClick()
         rule.onNodeWithText("Code (P0301) ou mot-clé (lambda)").performTextInput("P0101")
         waitText("Composants à contrôler")
-        rule.onAllNodesWithText("Débitmètre d'air", substring = true).onFirst().performScrollTo().performClick()
+        rule.onNodeWithText("Débitmètre d'air (MAF)").performScrollTo().performClick()
         waitText("Brochage type")
     }
 }
