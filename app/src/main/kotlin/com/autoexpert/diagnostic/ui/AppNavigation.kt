@@ -75,6 +75,11 @@ object Routes {
     const val WIRING_SEARCH = "wiring_search"
     const val WIRING_DOCS = "wiring_docs"
     const val WIRING_PHOTO = "wiring_photo"
+
+    // Atelier virtuel (simulation)
+    const val SIM = "sim"
+    fun simCircuit(id: String, order: Boolean) = "sim_circuit/${enc(id)}?order=$order"
+    const val SIM_SCOPE = "sim_scope"
 }
 
 @Composable
@@ -133,5 +138,13 @@ fun AppNavigation(container: AppContainer, settings: AppSettings) {
         composable(Routes.WIRING_SEARCH) { WiringSearchScreen(container, go, back) }
         composable(Routes.WIRING_DOCS) { WiringDocumentsScreen(container, settings, go, back) }
         composable(Routes.WIRING_PHOTO) { PhotoIdentifyScreen(container, settings, go, back) }
+
+        // ---- Atelier virtuel ----
+        composable(Routes.SIM) { com.autoexpert.diagnostic.ui.sim.SimHubScreen(container, go, back) }
+        composable(
+            "sim_circuit/{id}?order={order}",
+            listOf(navArgument("order") { type = NavType.BoolType; defaultValue = false }),
+        ) { com.autoexpert.diagnostic.ui.sim.CircuitScreen(container, it.arguments?.getString("id").orEmpty(), it.arguments?.getBoolean("order") ?: false, go, back) }
+        composable(Routes.SIM_SCOPE) { com.autoexpert.diagnostic.ui.sim.ScopeScreen(back) }
     }
 }

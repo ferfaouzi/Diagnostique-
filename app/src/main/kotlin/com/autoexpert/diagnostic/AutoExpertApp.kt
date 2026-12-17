@@ -44,6 +44,9 @@ class AppContainer(app: Application) {
     val wiringVersion = MutableStateFlow("")
     val wiringEcuType = MutableStateFlow("")
 
+    /** Virtual workshop: current training work order (simulation only, never real data). */
+    val workOrder = MutableStateFlow<com.autoexpert.sim.WorkOrder?>(null)
+
     init {
         scope.launch {
             try {
