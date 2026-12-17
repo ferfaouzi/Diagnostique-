@@ -1,8 +1,8 @@
 # Rapport de tests – version 0.2.0, module Schémas & câblage (16/12/2026)
 
-Tous les tests s'exécutent automatiquement dans GitHub Actions à chaque commit (workflow `Build & test`). Résultat du commit `ccba876` : **tous les tests réussis** (63 tests unitaires, 11 tests sur émulateur). Les tests existants n'ont pas été modifiés et passent toujours (aucune régression).
+Tous les tests s'exécutent automatiquement dans GitHub Actions à chaque commit (workflow `Build & test`). Résultat du commit `b465b84` : **tous les tests réussis** (64 tests unitaires, 12 tests sur émulateur). Les tests existants n'ont pas été modifiés et passent toujours (aucune régression).
 
-## 1. Tests unitaires (JVM / Robolectric) – 63 tests, 0 échec
+## 1. Tests unitaires (JVM / Robolectric) – 64 tests, 0 échec
 
 | Module | Tests | Ce qui est vérifié |
 |---|---|---|
@@ -14,10 +14,10 @@ Tous les tests s'exécutent automatiquement dans GitHub Actions à chaque commit
 | vehicle-database | 3 | Base Room : installation de la base intégrée, import/suppression de paquets, véhicules et sessions |
 | diagnostic-reports | 3 | Toutes les sections de la fiche en FR/EN/AR, sens RTL, mention « Diagnostic provisoire » |
 | offline-ai | 1 | Contraintes du prompt du modèle local |
-| wiring-library | 12 | Couleurs DIN (bicolores, alias), correspondance véhicule exacte (attribut inconnu = pas de correspondance), suivi de fil à travers connecteur intermédiaire et épissure, refus d'une donnée « confirmée » sans source ni véhicule, refus d'une couleur sur un connecteur générique, refus des mesures de résistance sur calculateur / airbag, recherche, paquet générique livré valide et sans aucune couleur ni donnée véhicule, projection vers les 18 tables, saisies manuelles toujours « non vérifié » |
+| wiring-library | 13 | Couleurs DIN (bicolores, alias), correspondance véhicule exacte (attribut inconnu = pas de correspondance), suivi de fil à travers connecteur intermédiaire et épissure, refus d'une donnée « confirmée » sans source ni véhicule, refus d'une couleur sur un connecteur générique, refus des mesures de résistance sur calculateur / airbag, recherche, paquet générique livré valide et sans aucune couleur ni donnée véhicule, projection vers les 18 tables, saisies manuelles toujours « non vérifié », une illustration pour chaque composant |
 | vehicle-database (câblage) | 2 | Base Room séparée `wiring.db` : 18 tables remplies, pas de doublon au redémarrage, paquets invalides ou réservés refusés, fiche manuelle enregistrée « non vérifié » |
 
-## 2. Tests instrumentés sur émulateur Android 14 (API 34, x86_64) – 11 tests, 0 échec
+## 2. Tests instrumentés sur émulateur Android 14 (API 34, x86_64) – 12 tests, 0 échec
 
 | Test | Vérifie |
 |---|---|
@@ -29,8 +29,9 @@ Tous les tests s'exécutent automatiquement dans GitHub Actions à chaque commit
 | `PdfReportWriterTest` | Génération d'un PDF multi-pages réel (FR et arabe) |
 | `wiringLibraryLoadsInItsOwnDatabase` | Chargement de la bibliothèque câblage dans sa base séparée (18 tables), aucune donnée livrée présentée comme constructeur, base de diagnostic intacte |
 | `everySubmenuOpens` | Les 12 rubriques de « Schémas & câblage » s'ouvrent |
-| `mafSheetShowsTypicalConnectorsAndNoManufacturerClaim` | Fiche débitmètre : plusieurs connecteurs types (3, 4, 5 fils, fréquence), sélection d'une broche sur la vue de face, assistant de mesure (pointes rouge et noire) |
+| `mafSheetShowsTypicalConnectorsAndNoManufacturerClaim` | Fiche débitmètre : plusieurs connecteurs types (3, 4, 5 fils, fréquence), illustration affichée avec la mention « ce n'est pas une photo », sélection d'une broche sur la vue de face, assistant de mesure (pointes rouge et noire) |
 | `diagramViewerAndMultimeterRefusals` | Ouverture de la visionneuse de schéma (bouton « Suivre le fil »), avertissement « schéma de principe générique », mode résistance avec précaution « contact coupé » |
+| `dtcLookupLinksToWiringSheet` | Recherche P0101 → « Composants à contrôler » → fiche débitmètre |
 | `searchForAVehicleWithoutImportedDataSaysSo` | Recherche « Golf 4 1.9 TDI 90 CV » sans documentation importée → « Schéma constructeur non disponible pour cette version » |
 
 Un défaut a été trouvé et corrigé grâce à ces tests : la visionneuse de schémas plantait à l'ouverture (texte mesuré avec une largeur négative sur les grands schémas).

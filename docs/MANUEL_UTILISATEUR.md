@@ -116,3 +116,5 @@ Tuile **SCHÉMAS & CÂBLAGE** de l'écran d'accueil.
 - **Documents et import** : importez vos PDF, SVG, PNG, JPG (classés par véhicule et composant, avec source et droits d'usage) ou un paquet JSON (voir FORMAT_CABLAGE.md). Les documents restent privés sur l'appareil et sont marqués « non vérifié ».
 - **Saisie manuelle** : recopiez un connecteur de votre documentation (broches, rôles, couleurs DIN, sections, valeurs). La fiche est rattachée au véhicule et marquée « non vérifié ».
 - **Identification par photo** : lecture hors ligne de la référence sur l'étiquette, recherchée dans votre bibliothèque. L'application n'identifie pas une pièce à son apparence et n'invente aucune référence.
+- **Illustrations** : chaque fiche composant, boîte de vitesses, procédure électrique et pièce de panne affiche un dessin de pièce type. Ce sont des illustrations génériques, jamais des photos de la pièce de votre véhicule. Vos propres photos s'ajoutent par « Documents et import ».
+- **Liens entre modules** : la recherche d'un code défaut propose les composants à contrôler (fiche câblage, brochage type, mesures) ; les pièces d'une panne ouvrent leur fiche câblage.
